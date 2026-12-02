@@ -193,11 +193,12 @@ function _valsplit(def::Dict{Symbol}, idx::Int, val_idxs=[idx])
                     error("Unexpected argument structure $arg")
                 end
             elseif kwarg.head === :(...)
-                push!(kwargs, Expr(:(...), kwarg.args[1]))
+                push!(kwargs, Expr(:(...), esc(kwarg.args[1])))
             else
                 error("Unexpected argument structure $kwarg")
             end
         end
+        def[:kwargs] = map(esc, def[:kwargs])
         def[:body] = quote
             # Look up the parameters for the Val-typed argument in position idx
             vals = valarg_params($(esc(fname)), $types, $idx, $ptype)
